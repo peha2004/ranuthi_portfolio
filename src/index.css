@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@property --ang {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Design tokens: colors taken from the reference, teal to blue to violet */
+@theme {
+  --color-bg: #02060d;
+  --color-bg2: #07131f;
+  --color-ink: #e9fbff;
+  --color-muted: #8db0be;
+  --color-teal: #27c4d3;
+  --color-cyan: #7ee9f5;
+  --color-blue: #2f8fe0;
+  --color-violet: #8f84ff;
+  --color-line: rgb(126 233 245 / 0.16);
+  --color-glass: rgb(6 20 32 / 0.55);
+
+  --font-display: "Syne", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-spin-border: spin-border 7s linear infinite;
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-blink: blink 1.4s ease-in-out infinite;
+  --animate-cue: cue 2.2s ease-in-out infinite;
+  --animate-sweep: sweep 5.5s ease-in-out infinite;
+  --animate-float: float 5s ease-in-out infinite;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes spin-border {
+    to { --ang: 360deg; }
+  }
+  @keyframes bob {
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes blink {
+    50% { opacity: 0.25; }
+  }
+  @keyframes cue {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+  @keyframes sweep {
+    0%, 55% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
+  @keyframes float {
+    50% { transform: translateY(-4px); }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    background:
+      radial-gradient(ellipse at 70% 20%, #0a2a40 0%, transparent 55%),
+      var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Small custom utilities used across components */
+@utility wrap {
+  width: min(1200px, 100%);
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+@utility mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+@utility bg-grad {
+  background-image: linear-gradient(120deg, #7ee9f5 0%, #2f8fe0 55%, #8f84ff 100%);
+}
+
+@utility text-grad {
+  background-image: linear-gradient(120deg, #7ee9f5 0%, #2f8fe0 55%, #8f84ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+/* Spinning gradient border (cards and portrait) */
+@utility spin-border {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 3;
+    background: conic-gradient(from var(--ang), transparent 0%, transparent 50%, #7ee9f5 72%, #8f84ff 88%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: spin-border 7s linear infinite;
+  }
+}
+
+.tilt {
+  transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s ease-out;
+}
+
+.glare {
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(126 233 245 / 0.16), transparent 60%);
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
